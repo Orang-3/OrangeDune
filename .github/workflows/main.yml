@@ -1,4 +1,4 @@
-name: Build Dune DEB (Linux)
+name: Build Dune DEB (Ubuntu)
 
 on:
   workflow_dispatch:
@@ -7,11 +7,12 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    container:
-      image: theos/theos:latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Install Theos
+        uses: Randomblock1/theos-action@v1
 
       - name: Patch Makefile for arm64
         run: |
@@ -20,7 +21,7 @@ jobs:
 
       - name: Compile DEB package
         run: |
-          export THEOS=/theos
+          export THEOS=${{ github.workspace }}/theos
           make package FINALPACKAGE=1
 
       - name: Upload compiled DEB
