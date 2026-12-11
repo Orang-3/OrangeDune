@@ -1,4 +1,4 @@
-name: Build Dune DEB
+name: Build Dune DEB (Linux)
 
 on:
   workflow_dispatch:
@@ -6,30 +6,20 @@ on:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/theos/theos:latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Theos
+      - name: Patch Makefile for arm64
         run: |
-          sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
-          export THEOS=~/theos
-          HOST="https://github.com"
-          git clone --recursive "$HOST/theos/theos.git" $THEOS
-          curl -LO "$HOST/theos/sdks/archive/refs/heads/master.zip"
-          unzip -q master.zip
-          mv sdks-master/*.sdk $THEOS/sdks/
-          rm -rf master.zip sdks-master
-
-      - name: Patch Makefile for modern Xcode & arm64
-        run: |
-          sed -i '' 's/armv7 //g; s/ armv7//g; s/arm64e //g; s/ arm64e//g' Makefile
-          sed -i '' '1s/^/ARCHS = arm64\n/' Makefile
+          sed -i 's/armv7 //g; s/ armv7//g; s/arm64e //g; s/ arm64e//g' Makefile
+          sed -i '1s/^/ARCHS = arm64\n/' Makefile
 
       - name: Compile DEB package
         run: |
-          export THEOS=~/theos
           make package FINALPACKAGE=1
 
       - name: Upload compiled DEB
