@@ -14,10 +14,11 @@ jobs:
       - name: Install Theos
         uses: Randomblock1/theos-action@v1
 
-      - name: Patch Makefile for arm64
+      - name: Patch Makefile and Tweak.xm for modern Clang
         run: |
           sed -i 's/armv7 //g; s/ armv7//g; s/arm64e //g; s/ arm64e//g' Makefile
           sed -i '1s/^/ARCHS = arm64\n/' Makefile
+          sed -i 's/options:nil/options:0/g' Tweak.xm
 
       - name: Compile DEB package
         run: |
