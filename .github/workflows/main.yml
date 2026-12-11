@@ -8,7 +8,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/theos/theos:latest
+      image: theos/theos:latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -20,6 +20,7 @@ jobs:
 
       - name: Compile DEB package
         run: |
+          export THEOS=/theos
           make package FINALPACKAGE=1
 
       - name: Upload compiled DEB
